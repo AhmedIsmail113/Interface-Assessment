@@ -21,6 +21,7 @@ namespace Payroll.Application
 
             services.AddSingleton(TimeProvider.System);
             services.AddScoped<AuthTokenIssuer>();
+            services.AddScoped<PayrollCalculator>();
 
             return services;
         }

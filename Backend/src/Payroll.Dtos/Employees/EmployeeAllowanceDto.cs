@@ -1,11 +1,13 @@
+using Payroll.Dtos.Common;
+
 namespace Payroll.Dtos.Employees
 {
-    public class EmployeeAllowanceDto
+    public class EmployeeAllowanceDto : ModifiableEntityDto
     {
-        public required Guid Id { get; init; }
-        public required string Name { get; init; }
-        public required decimal Amount { get; init; }
-        public required DateOnly EffectiveFrom { get; init; }
-        public DateOnly? EffectiveTo { get; init; }
+        public Guid? Id { get; set; }
+        public string? Name { get; set; }
+        public decimal? Amount { get; set; }
+        public DateOnly? EffectiveFrom { get; set; }
+        public DateOnly? EffectiveTo { get; set; }
     }
 }

@@ -45,6 +45,11 @@ namespace Payroll.Infrastructure
                 .Validate(settings => settings.IsValid(), $"The '{JwtSettings.SectionName}' settings are incomplete. The signing key needs at least {JwtSettings.SigningKeyMinLength} characters.")
                 .ValidateOnStart();
 
+            services.AddOptions<PayrollSettings>()
+                .Bind(configuration.GetSection(PayrollSettings.SectionName))
+                .Validate(settings => settings.IsValid(), $"The '{PayrollSettings.SectionName}' settings are not valid. Tax brackets must be in ascending order with no limit on the last one, rates must be between 0 and 1, and the insurance cap must be above 0.")
+                .ValidateOnStart();
+
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
             services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
                 .Configure<IOptions<JwtSettings>>((options, jwtSettings) =>

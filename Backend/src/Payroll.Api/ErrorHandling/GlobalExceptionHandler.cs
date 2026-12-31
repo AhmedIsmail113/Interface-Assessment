@@ -2,6 +2,8 @@ using System.Text.Json;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Payroll.Application.Exceptions;
 
 namespace Payroll.Api.ErrorHandling
@@ -31,6 +33,10 @@ namespace Payroll.Api.ErrorHandling
             ForbiddenException => CreateProblem(StatusCodes.Status403Forbidden, exception.Message),
             NotFoundException => CreateProblem(StatusCodes.Status404NotFound, exception.Message),
             AlreadyExistsException => CreateProblem(StatusCodes.Status409Conflict, exception.Message),
+            BusinessRuleException => CreateProblem(StatusCodes.Status422UnprocessableEntity, exception.Message),
+            // Two requests can pass the duplicate check at the same time. The database then rejects the second one.
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } }
+                => CreateProblem(StatusCodes.Status409Conflict, "A record with the same unique value already exists."),
             _ => CreateProblem(StatusCodes.Status500InternalServerError, "An unexpected error occurred. Please try again later.")
         };
 

@@ -1,0 +1,97 @@
+<div class="page-title">
+  <h1>Employees</h1>
+  <a class="button" routerLink="/employees/new">Add employee</a>
+</div>
+
+<form class="filters" [formGroup]="filters">
+  <div class="field">
+    <label for="name">Name</label>
+    <input id="name" type="search" formControlName="name" />
+  </div>
+  <div class="field">
+    <label for="department">Department</label>
+    <input id="department" type="search" formControlName="department" />
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" formControlName="status">
+      <option value="">All</option>
+      <option value="Active">Active</option>
+      <option value="Inactive">Inactive</option>
+    </select>
+  </div>
+</form>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+<div class="card table" [attr.aria-busy]="isLoading()">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Job title</th>
+        <th scope="col">Department</th>
+        <th scope="col">Hire date</th>
+        <th scope="col" class="number">Base salary</th>
+        <th scope="col">Status</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (employee of employees(); track employee.Id) {
+        <tr>
+          <td>
+            {{ employee.FullName }}
+            <div class="email">{{ employee.Email }}</div>
+          </td>
+          <td>{{ employee.JobTitle }}</td>
+          <td>{{ employee.Department }}</td>
+          <td class="nowrap">{{ employee.HireDate | date: 'd MMM y' }}</td>
+          <td class="number">{{ employee.BaseMonthlySalary | number: '1.2-2' }}</td>
+          <td>{{ employee.Status }}</td>
+          <td class="nowrap">
+            <div class="actions">
+              <a [routerLink]="['/employees', employee.Id, 'edit']">Edit</a>
+              <a [routerLink]="['/employees', employee.Id, 'payslip']">Payslip</a>
+              <button
+                type="button"
+                class="link danger"
+                [attr.aria-label]="'Delete ' + employee.FullName"
+                [disabled]="isLoading()"
+                (click)="delete(employee)"
+              >
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7">{{ isLoading() ? 'Loading...' : 'No employees found.' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<nav class="paging" aria-label="Pages">
+  <button
+    type="button"
+    class="secondary"
+    [disabled]="isLoading() || page() === 1"
+    (click)="goToPage(page() - 1)"
+  >
+    Previous
+  </button>
+  <span>Page {{ page() }}</span>
+  <button
+    type="button"
+    class="secondary"
+    [disabled]="isLoading() || !hasNextPage()"
+    (click)="goToPage(page() + 1)"
+  >
+    Next
+  </button>
+</nav>

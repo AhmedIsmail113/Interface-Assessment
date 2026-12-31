@@ -1,0 +1,129 @@
+<h2>{{ kind() }}s</h2>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+<div class="card table">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col" class="number">Amount</th>
+        <th scope="col">Effective from</th>
+        <th scope="col">Effective to</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.Id) {
+        <tr>
+          <td>{{ item.Name }}</td>
+          <td class="number">{{ item.Amount | number: '1.2-2' }}</td>
+          <td class="nowrap">{{ item.EffectiveFrom | date: 'MMM y' }}</td>
+          <td class="nowrap">
+            {{ item.EffectiveTo ? (item.EffectiveTo | date: 'MMM y') : 'Ongoing' }}
+          </td>
+          <td>
+            <div class="actions">
+              <button
+                type="button"
+                class="link"
+                [attr.aria-label]="'Edit ' + item.Name"
+                [disabled]="isSaving()"
+                (click)="edit(item)"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                class="link danger"
+                [attr.aria-label]="'Delete ' + item.Name"
+                [disabled]="isSaving()"
+                (click)="delete(item)"
+              >
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">None.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <h3>{{ editedItem() ? 'Edit ' + editedItem()!.Name : 'Add ' + kind().toLowerCase() }}</h3>
+  <div class="fields">
+    <div class="field">
+      <label [attr.for]="kind() + '-name'">Name</label>
+      <input
+        [id]="kind() + '-name'"
+        type="text"
+        formControlName="name"
+        [attr.aria-describedby]="kind() + '-name-error'"
+        [attr.aria-invalid]="isInvalid('name')"
+      />
+      <app-field-error [id]="kind() + '-name-error'" label="Name" [control]="form.controls.name" />
+    </div>
+    <div class="field">
+      <label [attr.for]="kind() + '-amount'">Amount</label>
+      <input
+        [id]="kind() + '-amount'"
+        type="number"
+        min="0.01"
+        step="0.01"
+        formControlName="amount"
+        [attr.aria-describedby]="kind() + '-amount-error'"
+        [attr.aria-invalid]="isInvalid('amount')"
+      />
+      <app-field-error
+        [id]="kind() + '-amount-error'"
+        label="Amount"
+        [control]="form.controls.amount"
+      />
+    </div>
+    <div class="field">
+      <label [attr.for]="kind() + '-effectiveFrom'">Effective from</label>
+      <input
+        [id]="kind() + '-effectiveFrom'"
+        type="month"
+        placeholder="2026-03"
+        formControlName="effectiveFrom"
+        [attr.aria-describedby]="kind() + '-effectiveFrom-error'"
+        [attr.aria-invalid]="isInvalid('effectiveFrom')"
+      />
+      <app-field-error
+        [id]="kind() + '-effectiveFrom-error'"
+        label="Effective from"
+        [control]="form.controls.effectiveFrom"
+      />
+    </div>
+    <div class="field">
+      <label [attr.for]="kind() + '-effectiveTo'">Effective to (optional)</label>
+      <input
+        [id]="kind() + '-effectiveTo'"
+        type="month"
+        placeholder="2026-03"
+        formControlName="effectiveTo"
+        [attr.aria-describedby]="kind() + '-effectiveTo-error'"
+        [attr.aria-invalid]="isInvalid('effectiveTo')"
+      />
+      <app-field-error
+        [id]="kind() + '-effectiveTo-error'"
+        label="Effective to"
+        [control]="form.controls.effectiveTo"
+      />
+    </div>
+  </div>
+  <div class="actions">
+    <button type="submit" [disabled]="isSaving()">{{ editedItem() ? 'Save' : 'Add' }}</button>
+    @if (editedItem()) {
+      <button type="button" class="secondary" (click)="stopEditing()">Cancel</button>
+    }
+  </div>
+</form>

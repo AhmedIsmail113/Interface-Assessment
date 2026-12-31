@@ -1,0 +1,114 @@
+<div class="page-title">
+  <h1>{{ employeeId ? 'Edit employee' : 'Add employee' }}</h1>
+  <a routerLink="/employees">Back to employees</a>
+</div>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (!employeeId || employee()) {
+  <form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="fields">
+      <div class="field">
+        <label for="fullName">Full name</label>
+        <input
+          id="fullName"
+          type="text"
+          formControlName="fullName"
+          aria-describedby="fullName-error"
+          [attr.aria-invalid]="isInvalid('fullName')"
+        />
+        <app-field-error id="fullName-error" label="Full name" [control]="form.controls.fullName" />
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          aria-describedby="email-error"
+          [attr.aria-invalid]="isInvalid('email')"
+        />
+        <app-field-error id="email-error" label="Email" [control]="form.controls.email" />
+      </div>
+      <div class="field">
+        <label for="jobTitle">Job title</label>
+        <input
+          id="jobTitle"
+          type="text"
+          formControlName="jobTitle"
+          aria-describedby="jobTitle-error"
+          [attr.aria-invalid]="isInvalid('jobTitle')"
+        />
+        <app-field-error id="jobTitle-error" label="Job title" [control]="form.controls.jobTitle" />
+      </div>
+      <div class="field">
+        <label for="department">Department</label>
+        <input
+          id="department"
+          type="text"
+          formControlName="department"
+          aria-describedby="department-error"
+          [attr.aria-invalid]="isInvalid('department')"
+        />
+        <app-field-error
+          id="department-error"
+          label="Department"
+          [control]="form.controls.department"
+        />
+      </div>
+      <div class="field">
+        <label for="hireDate">Hire date</label>
+        <input
+          id="hireDate"
+          type="date"
+          formControlName="hireDate"
+          aria-describedby="hireDate-error"
+          [attr.aria-invalid]="isInvalid('hireDate')"
+        />
+        <app-field-error id="hireDate-error" label="Hire date" [control]="form.controls.hireDate" />
+      </div>
+      <div class="field">
+        <label for="baseMonthlySalary">Base monthly salary</label>
+        <input
+          id="baseMonthlySalary"
+          type="number"
+          min="0.01"
+          step="0.01"
+          formControlName="baseMonthlySalary"
+          aria-describedby="baseMonthlySalary-error"
+          [attr.aria-invalid]="isInvalid('baseMonthlySalary')"
+        />
+        <app-field-error
+          id="baseMonthlySalary-error"
+          label="Base monthly salary"
+          [control]="form.controls.baseMonthlySalary"
+        />
+      </div>
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status" formControlName="status">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" [disabled]="isSaving()">Save</button>
+  </form>
+}
+
+@if (employee(); as employee) {
+  <app-pay-items
+    kind="Allowance"
+    [employeeId]="employee.Id"
+    [items]="employee.Allowances"
+    (changed)="load(employee.Id)"
+  />
+  <app-pay-items
+    kind="Deduction"
+    [employeeId]="employee.Id"
+    [items]="employee.Deductions"
+    (changed)="load(employee.Id)"
+  />
+}

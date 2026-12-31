@@ -1,0 +1,70 @@
+<div class="page-title">
+  <h1>Payslip</h1>
+  @if (isHr()) {
+    <a routerLink="/employees">Back to employees</a>
+  }
+</div>
+
+<div class="field month">
+  <label for="month">Month</label>
+  <input
+    id="month"
+    type="month"
+    placeholder="2026-03"
+    [formControl]="month"
+    aria-describedby="month-error"
+    [attr.aria-invalid]="month.invalid"
+  />
+  <app-field-error id="month-error" label="Month" [control]="month" />
+</div>
+
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (payslip(); as payslip) {
+  <section class="card">
+    <h2>{{ payslip.EmployeeFullName }}</h2>
+    <p>
+      {{ payslip.JobTitle }}, {{ payslip.Department }}<br />
+      {{ payslip.Month | date: 'MMMM y' }}
+    </p>
+
+    <table>
+      <tbody>
+        <tr>
+          <td>Base salary</td>
+          <td class="number">{{ payslip.BaseSalary | number: '1.2-2' }}</td>
+        </tr>
+        @for (line of payslip.Allowances; track $index) {
+          <tr>
+            <td>{{ line.Name }}</td>
+            <td class="number">{{ line.Amount | number: '1.2-2' }}</td>
+          </tr>
+        }
+        <tr class="total">
+          <th scope="row">Gross salary</th>
+          <td class="number">{{ payslip.GrossSalary | number: '1.2-2' }}</td>
+        </tr>
+      </tbody>
+      <tbody>
+        @for (line of payslip.Deductions; track $index) {
+          <tr>
+            <td>{{ line.Name }}</td>
+            <td class="number">{{ line.Amount | number: '1.2-2' }}</td>
+          </tr>
+        }
+        <tr class="total">
+          <th scope="row">Total deductions</th>
+          <td class="number">{{ payslip.TotalDeductions | number: '1.2-2' }}</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr class="total net">
+          <th scope="row">Net salary</th>
+          <td class="number">{{ payslip.NetSalary | number: '1.2-2' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+}

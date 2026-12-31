@@ -34,10 +34,6 @@ namespace Payroll.Application.Services
 
             return new UserTokenDto
             {
-                Id = user.Id,
-                Email = user.Email!,
-                Role = role,
-                EmployeeId = user.EmployeeId,
                 Token = accessTokenGenerator.Generate(user, role, now, accessTokenExpiresAt),
                 RefreshToken = refreshToken,
                 ExpiryDate = accessTokenExpiresAt

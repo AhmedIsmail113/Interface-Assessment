@@ -26,8 +26,6 @@ namespace Payroll.UnitTests.Application.Users
         {
             UserTokenDto tokens = await LoginAsync(Password);
 
-            Assert.Equal(RoleNames.Employee, tokens.Role);
-            Assert.Equal(context.User.EmployeeId, tokens.EmployeeId);
             Assert.Equal(AuthTestContext.Now.AddMinutes(15), tokens.ExpiryDate);
             context.RefreshTokenRepository.Received(1).Add(Arg.Is<RefreshToken>(token =>
                 token.TokenHash == RefreshTokenValue.Hash(tokens.RefreshToken) && token.TokenHash != tokens.RefreshToken &&
